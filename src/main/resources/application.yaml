@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: login-processing-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      acks: all
+      retries: 5
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+
+    consumer:
+      group-id: login-processing-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.tipico.regtech.login_processing_service.*"
+        spring.json.value.default.type: "com.tipico.regtech.login_processing_service.infra.kafka.consumer.CustomerLoginMessage"
+
+
+app:
+  tracking-service:
+    base-url: https://customer-tracking-service
+    api-version: v1
+    login-path: /api/trackLogin/{customerId}
+    username: sample-username
+    password: sample-password
+    retry:
+      max-retries: 3
+
+  kafka:
+    topics:
+      producer:
+        login-tracking-result: login-tracking-result
+      consumer:
+        customer-login: customer-login
+
+# We can later override these in application-test.yml for WireMock
